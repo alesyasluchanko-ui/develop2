@@ -1,0 +1,8 @@
+.idea/
+.allure/
+*.iml
+allure-results/
+target/*
+!target/site/
+target/site/*
+!target/site/allure-maven-plugin/
