@@ -12,6 +12,9 @@ import org.junit.Test;
 import java.util.Collections;
 import java.util.List;
 
+import static org.apache.http.HttpStatus.SC_BAD_REQUEST;
+import static org.apache.http.HttpStatus.SC_INTERNAL_SERVER_ERROR;
+import static org.apache.http.HttpStatus.SC_OK;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.notNullValue;
 
@@ -28,11 +31,9 @@ public class CreateOrderTest {
         orderClient = new OrderClient();
         userClient = new UserClient();
 
-        // Получаем реальные ID ингредиентов с сервера
         List<String> allIds = orderClient.getIngredients().extract().path("data._id");
         validIngredients = allIds.subList(0, 2);
 
-        // Создаём пользователя для авторизованных запросов
         User user = new User(
                 faker.internet().emailAddress(),
                 faker.internet().password(6, 12),
@@ -55,7 +56,7 @@ public class CreateOrderTest {
         Order order = new Order(validIngredients);
 
         orderClient.createOrderWithAuth(order, accessToken)
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .body("success", equalTo(true))
                 .body("order.number", notNullValue());
     }
@@ -66,7 +67,7 @@ public class CreateOrderTest {
         Order order = new Order(validIngredients);
 
         orderClient.createOrderWithoutAuth(order)
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .body("success", equalTo(true))
                 .body("order.number", notNullValue());
     }
@@ -77,7 +78,7 @@ public class CreateOrderTest {
         Order emptyOrder = new Order(Collections.emptyList());
 
         orderClient.createOrderWithAuth(emptyOrder, accessToken)
-                .statusCode(400)
+                .statusCode(SC_BAD_REQUEST)
                 .body("success", equalTo(false))
                 .body("message", equalTo("Ingredient ids must be provided"));
     }
@@ -88,6 +89,6 @@ public class CreateOrderTest {
         Order invalidOrder = new Order(List.of("invalid_ingredient_hash_12345"));
 
         orderClient.createOrderWithAuth(invalidOrder, accessToken)
-                .statusCode(500);
+                .statusCode(SC_INTERNAL_SERVER_ERROR);
     }
 }

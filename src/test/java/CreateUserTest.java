@@ -7,6 +7,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.apache.http.HttpStatus.SC_FORBIDDEN;
+import static org.apache.http.HttpStatus.SC_OK;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.notNullValue;
 
@@ -40,7 +42,7 @@ public class CreateUserTest {
         ValidatableResponse response = userClient.createUser(user);
         accessToken = response.extract().path("accessToken");
 
-        response.statusCode(200)
+        response.statusCode(SC_OK)
                 .body("success", equalTo(true))
                 .body("accessToken", notNullValue());
     }
@@ -52,7 +54,7 @@ public class CreateUserTest {
         accessToken = firstResponse.extract().path("accessToken");
 
         userClient.createUser(user)
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", equalTo(false))
                 .body("message", equalTo("User already exists"));
     }
@@ -62,7 +64,7 @@ public class CreateUserTest {
     public void createUserWithoutEmailReturnsError() {
         user.setEmail("");
         userClient.createUser(user)
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", equalTo(false))
                 .body("message", equalTo("Email, password and name are required fields"));
     }
@@ -72,7 +74,7 @@ public class CreateUserTest {
     public void createUserWithoutPasswordReturnsError() {
         user.setPassword("");
         userClient.createUser(user)
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", equalTo(false))
                 .body("message", equalTo("Email, password and name are required fields"));
     }
@@ -82,7 +84,7 @@ public class CreateUserTest {
     public void createUserWithoutNameReturnsError() {
         user.setName("");
         userClient.createUser(user)
-                .statusCode(403)
+                .statusCode(SC_FORBIDDEN)
                 .body("success", equalTo(false))
                 .body("message", equalTo("Email, password and name are required fields"));
     }

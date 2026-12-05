@@ -7,6 +7,8 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
+import static org.apache.http.HttpStatus.SC_OK;
+import static org.apache.http.HttpStatus.SC_UNAUTHORIZED;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.notNullValue;
 
@@ -42,18 +44,29 @@ public class LoginUserTest {
         User loginCredentials = new User(user.getEmail(), user.getPassword());
 
         userClient.loginUser(loginCredentials)
-                .statusCode(200)
+                .statusCode(SC_OK)
                 .body("success", equalTo(true))
                 .body("accessToken", notNullValue());
     }
 
     @Test
-    @DisplayName("Логин с неверным логином и паролем")
-    public void loginWithWrongCredentialsReturnsError() {
-        User wrongCredentials = new User("wrong_" + user.getEmail(), "wrong_pass_123");
+    @DisplayName("Логин с неверным логином")
+    public void loginWithWrongEmailReturnsError() {
+        User wrongEmailCredentials = new User("wrong_" + user.getEmail(), user.getPassword());
 
-        userClient.loginUser(wrongCredentials)
-                .statusCode(401)
+        userClient.loginUser(wrongEmailCredentials)
+                .statusCode(SC_UNAUTHORIZED)
+                .body("success", equalTo(false))
+                .body("message", equalTo("email or password are incorrect"));
+    }
+
+    @Test
+    @DisplayName("Логин с неверным паролем")
+    public void loginWithWrongPasswordReturnsError() {
+        User wrongPasswordCredentials = new User(user.getEmail(), "wrong_pass_123");
+
+        userClient.loginUser(wrongPasswordCredentials)
+                .statusCode(SC_UNAUTHORIZED)
                 .body("success", equalTo(false))
                 .body("message", equalTo("email or password are incorrect"));
     }
